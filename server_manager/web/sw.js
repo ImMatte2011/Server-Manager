@@ -1,10 +1,10 @@
 "use strict";
 
-const CACHE_NAME = "server-manager-shell-v1";
+const CACHE_NAME = "server-manager-shell-v2";
 const SHELL_FILES = [
   "/",
   "/manifest.webmanifest",
-  "/assets/app.css",
+  "/assets/app.css?v=2",
   "/assets/app.js",
   "/assets/icon.svg",
 ];
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
-  if (!SHELL_FILES.includes(url.pathname)) return;
+  if (!SHELL_FILES.some((path) => new URL(path, self.location.origin).pathname === url.pathname)) return;
   event.respondWith(
     fetch(request, { cache: "no-store" }).then((response) => {
       if (response.ok) {
